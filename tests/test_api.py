@@ -7,15 +7,10 @@ from unittest.mock import patch
 
 def test_get_all_posts(api_base_url):
     response = requests.get(f"{api_base_url}/posts")
-
     assert response.status_code == 200
-
     data = response.json()
-
     assert isinstance(data, list)
-
     assert len(data) > 0
-
     for post in data:
         assert "id" in post
         assert "title" in post
@@ -26,11 +21,8 @@ def test_get_all_posts(api_base_url):
 
 def test_get_single_post(api_base_url):
     response = requests.get(f"{api_base_url}/posts/1")
-
     assert response.status_code == 200
-
     data = response.json()
-
     assert isinstance(data, dict)
     assert data["id"] == 1
     assert data["title"]
@@ -41,9 +33,8 @@ def test_get_single_post(api_base_url):
 
 def test_get_non_existing_post(api_base_url):
     response = requests.get(f"{api_base_url}/posts/99999")
-
     assert response.status_code == 404
-    
+
 #POST /posts
 
 def test_create_post(api_base_url):
@@ -57,11 +48,8 @@ def test_create_post(api_base_url):
         f"{api_base_url}/posts",
         json=payload
     )
-
     assert response.status_code == 201
-
     data = response.json()
-
     assert data["title"] == payload["title"]
     assert data["body"] == payload["body"]
     assert data["userId"] == payload["userId"]
@@ -81,11 +69,8 @@ def test_update_post(api_base_url):
         f"{api_base_url}/posts/1",
         json=payload
     )
-
     assert response.status_code == 200
-
     data = response.json()
-
     assert data["id"] == payload["id"]
     assert data["title"] == payload["title"]
     assert data["body"] == payload["body"]
@@ -95,21 +80,16 @@ def test_update_post(api_base_url):
 
 def test_delete_post(api_base_url):
     response = requests.delete(f"{api_base_url}/posts/1")
-
     assert response.status_code == 200
 
 #GET /posts?userId=1
 
 def test_get_posts_by_user(api_base_url):
     response = requests.get(f"{api_base_url}/posts?userId=1")
-
     assert response.status_code == 200
-
     data = response.json()
-
     assert isinstance(data, list)
     assert len(data) > 0
-
     for post in data:
         assert post["userId"] == 1
 
@@ -117,14 +97,10 @@ def test_get_posts_by_user(api_base_url):
 
 def test_get_comments_for_post(api_base_url):
     response = requests.get(f"{api_base_url}/posts/1/comments")
-
     assert response.status_code == 200
-
     data = response.json()
-
     assert isinstance(data, list)
     assert len(data) > 0
-
     for comment in data:
         assert comment["postId"] == 1
 
@@ -136,7 +112,6 @@ def test_internal_server_error():
         timeout=10,
         headers={"Cache-Control": "no-cache"}
     )
-
     assert response.status_code in [500, 503]
 
 

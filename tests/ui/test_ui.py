@@ -1,6 +1,6 @@
 from playwright.sync_api import expect
 
-
+# Scenario 1: Valid Login
 def test_valid_login(page):
     page.goto("https://www.saucedemo.com")
 
@@ -10,6 +10,7 @@ def test_valid_login(page):
 
     expect(page).to_have_url("https://www.saucedemo.com/inventory.html")
 
+# Scenario 2: Login with Locked Out User
 def test_locked_out_user(page):
     page.goto("https://www.saucedemo.com")
 
@@ -21,7 +22,7 @@ def test_locked_out_user(page):
 
     expect(error).to_be_visible()
 
-
+# Scenario 3: Login with Invalid Password
 def test_invalid_password(page):
     page.goto("https://www.saucedemo.com")
 
@@ -36,7 +37,7 @@ def test_invalid_password(page):
     expect(error).to_contain_text(
         "Username and password do not match"
     )
-
+# Scenario 4: Verify Inventory Page
 def test_inventory_page(logged_in_page):
     expect(logged_in_page).to_have_url(
         "https://www.saucedemo.com/inventory.html"
@@ -46,7 +47,7 @@ def test_inventory_page(logged_in_page):
         logged_in_page.locator(".title")
     ).to_have_text("Products")
 
-
+# Scenario 5: Add Product to Cart
 def test_add_product_to_cart(logged_in_page):
     page = logged_in_page
 
@@ -66,67 +67,39 @@ def test_add_product_to_cart(logged_in_page):
     ).to_have_text("Sauce Labs Backpack")
 
 
-
+# Scenario 6: Remove Product from Cart
 def test_remove_product_from_cart(logged_in_page):
     page = logged_in_page
-
-    # Add the product to the cart
     page.locator(
         "[data-test='add-to-cart-sauce-labs-backpack']"
     ).click()
-
-    # Remove the product
     page.locator(
         "[data-test='remove-sauce-labs-backpack']"
     ).click()
-
-    # Verify the cart badge is no longer visible
     expect(
         page.locator("[data-test='shopping-cart-badge']")
     ).not_to_be_visible()
-
-    # Open the cart
     page.locator("[data-test='shopping-cart-link']").click()
-
-    # Verify the cart is empty
     expect(
         page.locator("[data-test='inventory-item']")
     ).to_have_count(0)
 
-
+# Scenario 7: Sort Products - Price Low to High
 def test_sort_products_low_to_high(logged_in_page):
     page = logged_in_page
-
-    # Select "Price (low to high)" from the dropdown
     page.locator("[data-test='product-sort-container']").select_option(
         "lohi"
     )
-
-    # Get all product prices
     prices = page.locator(".inventory_item_price").all_text_contents()
-
-    # Convert prices like "$7.99" to float values
     price_list = [float(price.replace("$", "")) for price in prices]
-
-    # Verify the prices are sorted in ascending order
     assert price_list == sorted(price_list)
 
-
+# Scenario 8: Logout
 def test_logout(logged_in_page):
-    page = logged_in_page
-
-    # Open the side menu
-    page.locator("#react-burger-menu-btn").click()
-
-    # Verify the logout link is visible
+    page = logged_in_page   
+    page.locator("#react-burger-menu-btn").click()  
     logout_link = page.locator("#logout_sidebar_link")
-    expect(logout_link).to_be_visible()
-
-    # Click Logout
-    logout_link.click()
-
-    # Verify user is redirected to the login page
+    expect(logout_link).to_be_visible()  
+    logout_link.click()    
     expect(page).to_have_url("https://www.saucedemo.com/")
-
-    # Verify the login button is visible
     expect(page.locator("#login-button")).to_be_visible()
