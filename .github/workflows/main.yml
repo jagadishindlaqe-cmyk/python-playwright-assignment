@@ -35,7 +35,7 @@ jobs:
         run: pytest tests/test_api.py -v
 
       - name: Run UI tests
-        run: pytest tests/test_ui.py -v
+        run: pytest tests/ui/test_ui.py -v
 
       - name: Upload test results
         if: always()
