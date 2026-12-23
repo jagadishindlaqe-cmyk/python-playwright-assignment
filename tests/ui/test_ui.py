@@ -62,9 +62,13 @@ def test_add_product_to_cart(logged_in_page):
 
     page.locator("[data-test='shopping-cart-link']").click()
 
+    # expect(
+    #     page.locator("[data-test='inventory-item-name']")
+    # ).to_have_text("Sauce Labs Backpack")
+
     expect(
-        page.locator("[data-test='inventory-item-name']")
-    ).to_have_text("Sauce Labs Backpack")
+    page.get_by_text("Sauce Labs Backpack", exact=True)
+).to_be_visible()
 
 
 # Scenario 6: Remove Product from Cart
